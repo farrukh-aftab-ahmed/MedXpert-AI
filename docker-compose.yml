@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  medxpert-api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./checkpoints:/app/checkpoints
+      - ./data:/app/data
+    environment:
+      - MODEL_DIR=/app/checkpoints
+      - DEVICE=cpu
+    restart: unless-stopped
+
+  medxpert-gpu:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./checkpoints:/app/checkpoints
+      - ./data:/app/data
+    environment:
+      - MODEL_DIR=/app/checkpoints
+      - DEVICE=cuda
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    profiles:
+      - gpu
